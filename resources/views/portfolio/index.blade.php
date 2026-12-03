@@ -1,33 +1,21 @@
-<?php
-require 'koneksi.php';
+@extends('layouts.app')
 
-// Fetch data dari database
-$hasil_profil = mysqli_query($koneksi, "SELECT * FROM profil WHERE id = 1");
-$profil = mysqli_fetch_assoc($hasil_profil);
-
-$query_portofolio = mysqli_query($koneksi, "SELECT * FROM tbl_portofolio");
-$query_skill      = mysqli_query($koneksi, "SELECT * FROM tbl_skill");
-$query_pendidikan = mysqli_query($koneksi, "SELECT * FROM tbl_pendidikan");
-
-// Panggil Header
-include 'header.php';
-?>
-
+@section('content')
 <!-- Konten Utama -->
 <main class="max-w-4xl mx-auto px-4 py-12 space-y-20">
 
   <!-- Beranda -->
   <div id="beranda" class="text-center pt-4">
     <div class="inline-block relative mb-6">
-      <img 
-        src="foto-profil.jpeg" 
-        alt="Foto Profil" 
+      <img
+        src="{{ asset('images/foto-profil.jpeg') }}"
+        alt="Foto Profil"
         class="w-36 h-36 md:w-40 md:h-40 rounded-full mx-auto object-cover border-2 border-neutral-700 shadow-xl"
       />
     </div>
 
     <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-2">
-      <?php echo htmlspecialchars($profil['nama'] ?? 'Rasya Zia Nawfalry'); ?>
+      {{ $profil->nama ?? 'Rasya Zia Nawfalry' }}
     </h1>
 
     <p class="text-neutral-400 text-sm md:text-base font-medium mb-4">
@@ -57,7 +45,7 @@ include 'header.php';
 
     <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-6 text-sm leading-relaxed space-y-3">
       <p class="text-neutral-300">
-        Halo! Saya <strong><?php echo htmlspecialchars($profil['nama'] ?? 'Rasya Zia Nawfalry'); ?></strong>. Ketertarikan saya pada dunia teknologi berawal dari studi di SMK jurusan Teknik Komputer dan Jaringan (TKJ). Saat ini saya menempuh jenjang sarjana (S1) program studi Teknik Informatika di <strong>Universitas Paramadina</strong>.
+        Halo! Saya <strong>{{ $profil->nama ?? 'Rasya Zia Nawfalry' }}</strong>. Ketertarikan saya pada dunia teknologi berawal dari studi di SMK jurusan Teknik Komputer dan Jaringan (TKJ). Saat ini saya menempuh jenjang sarjana (S1) program studi Teknik Informatika di <strong>Universitas Paramadina</strong>.
       </p>
     </div>
 
@@ -68,15 +56,15 @@ include 'header.php';
         <ul class="space-y-2 text-sm">
           <li class="flex justify-between p-2.5 rounded bg-neutral-950 border border-neutral-800/80">
             <span class="text-neutral-400">Email</span>
-            <strong class="text-white"><?php echo htmlspecialchars($profil['email'] ?? '-'); ?></strong>
+            <strong class="text-white">{{ $profil->email ?? '-' }}</strong>
           </li>
           <li class="flex justify-between p-2.5 rounded bg-neutral-950 border border-neutral-800/80">
             <span class="text-neutral-400">Telepon</span>
-            <strong class="text-white"><?php echo htmlspecialchars($profil['telepon'] ?? '-'); ?></strong>
+            <strong class="text-white">{{ $profil->telepon ?? '-' }}</strong>
           </li>
           <li class="flex justify-between p-2.5 rounded bg-neutral-950 border border-neutral-800/80">
             <span class="text-neutral-400">Alamat</span>
-            <strong class="text-white"><?php echo htmlspecialchars($profil['alamat'] ?? '-'); ?></strong>
+            <strong class="text-white">{{ $profil->alamat ?? '-' }}</strong>
           </li>
         </ul>
       </div>
@@ -85,11 +73,13 @@ include 'header.php';
       <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-5 space-y-3">
         <h3 class="font-semibold text-white text-base">Keahlian &amp; Toolset</h3>
         <div class="flex flex-wrap gap-2 text-xs">
-          <?php while($row_skill = mysqli_fetch_assoc($query_skill)) { ?>
+          @forelse ($skills as $skill)
             <span class="bg-neutral-800 text-neutral-200 px-3 py-1.5 rounded border border-neutral-700/60">
-              <?php echo htmlspecialchars($row_skill['nama_skill']); ?> (<?php echo htmlspecialchars($row_skill['tingkat']); ?>)
+              {{ $skill->nama_skill }} ({{ $skill->tingkat }})
             </span>
-          <?php } ?>
+          @empty
+            <p class="text-neutral-500">Belum ada data keahlian.</p>
+          @endforelse
         </div>
       </div>
     </div>
@@ -103,25 +93,27 @@ include 'header.php';
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <?php while($row_porto = mysqli_fetch_assoc($query_portofolio)) { ?>
-      <div class="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden flex flex-col hover:border-neutral-700 transition-colors">
-        <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
-          <div>
-            <span class="text-xs font-semibold text-neutral-400 uppercase tracking-wider"><?php echo htmlspecialchars($row_porto['kategori']); ?></span>
-            <h3 class="font-bold text-white text-base mt-1 mb-2"><?php echo htmlspecialchars($row_porto['judul_projek']); ?></h3>
-            <p class="text-xs text-neutral-400 leading-relaxed">
-              <?php echo htmlspecialchars($row_porto['deskripsi']); ?>
-            </p>
-          </div>
-          <div class="pt-3 border-t border-neutral-800 text-xs text-neutral-400 flex justify-between items-center">
-            <span>Status: Aktif</span>
-            <a href="<?php echo htmlspecialchars($row_porto['link_projek']); ?>" target="_blank" class="text-white hover:text-neutral-300 font-medium underline underline-offset-2">
-              Lihat &rarr;
-            </a>
+      @forelse ($portofolios as $porto)
+        <div class="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden flex flex-col hover:border-neutral-700 transition-colors">
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+            <div>
+              <span class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">{{ $porto->kategori }}</span>
+              <h3 class="font-bold text-white text-base mt-1 mb-2">{{ $porto->judul_projek }}</h3>
+              <p class="text-xs text-neutral-400 leading-relaxed">
+                {{ $porto->deskripsi }}
+              </p>
+            </div>
+            <div class="pt-3 border-t border-neutral-800 text-xs text-neutral-400 flex justify-between items-center">
+              <span>Status: Aktif</span>
+              <a href="{{ $porto->link_projek }}" target="_blank" class="text-white hover:text-neutral-300 font-medium underline underline-offset-2">
+                Lihat &rarr;
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-      <?php } ?>
+      @empty
+        <p class="text-sm text-neutral-500">Belum ada data proyek.</p>
+      @endforelse
     </div>
 
     <!-- Tabel Pendidikan -->
@@ -138,14 +130,18 @@ include 'header.php';
             </tr>
           </thead>
           <tbody class="divide-y divide-neutral-800 text-neutral-300">
-            <?php while($row_edu = mysqli_fetch_assoc($query_pendidikan)) { ?>
-            <tr class="hover:bg-neutral-800/40">
-              <td class="p-3.5 font-semibold text-white"><?php echo htmlspecialchars($row_edu['jenjang']); ?></td>
-              <td class="p-3.5 text-neutral-400"><?php echo htmlspecialchars($row_edu['institusi']); ?></td>
-              <td class="p-3.5 text-neutral-300"><?php echo htmlspecialchars($row_edu['tahun_mulai']); ?> - <?php echo htmlspecialchars($row_edu['tahun_selesai']); ?></td>
-              <td class="p-3.5 text-neutral-400"><?php echo htmlspecialchars($row_edu['keterangan']); ?></td>
-            </tr>
-            <?php } ?>
+            @forelse ($pendidikans as $edu)
+              <tr class="hover:bg-neutral-800/40">
+                <td class="p-3.5 font-semibold text-white">{{ $edu->jenjang }}</td>
+                <td class="p-3.5 text-neutral-400">{{ $edu->institusi }}</td>
+                <td class="p-3.5 text-neutral-300">{{ $edu->tahun_mulai }} - {{ $edu->tahun_selesai }}</td>
+                <td class="p-3.5 text-neutral-400">{{ $edu->keterangan }}</td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="4" class="p-3.5 text-center text-neutral-500">Belum ada data pendidikan.</td>
+              </tr>
+            @endforelse
           </tbody>
         </table>
       </div>
@@ -188,8 +184,4 @@ include 'header.php';
   </div>
 
 </main>
-
-<?php
-// Panggil Footer
-include 'footer.php';
-?>
+@endsection
